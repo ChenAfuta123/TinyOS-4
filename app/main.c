@@ -19,7 +19,7 @@ int main(void)
     /* 3. מהבהבים */
     while (1) {
         GPIOA_ODR ^= (1U << LED_PIN);
-        for (volatile uint32_t i = 0; i < 800000; i++) {
+        for (volatile uint32_t i = 0; i < 2000000; i++) {
         }
     }
 }
