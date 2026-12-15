@@ -1,26 +1,43 @@
 #include "stm32f401.h"
 
-#define LED_PIN     5U     /* PA5  – הנורה הירוקה LD2 */
-#define BUTTON_PIN  13U    /* PC13 – הכפתור הכחול B1 */
+#define LED_PIN       5U       /* PA5  – הנורה */
+#define BUTTON_PIN    13U      /* PC13 – הכפתור */
+#define DEBOUNCE      50000U   /* בערך 30ms בהשהיה גסה */
+
+/* השהיה גסה: סופרים לאחור */
+static void delay(volatile uint32_t count)
+{
+    while (count--) {
+    }
+}
+
+/* מחזירה 1 אם הכפתור לחוץ, ו-0 אם לא */
+static int button_pressed(void)
+{
+    return (GPIOC->IDR & (1U << BUTTON_PIN)) == 0;
+}
 
 int main(void)
 {
-    /* 1. שעון לשני הפורטים */
+    /* שעונים */
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN | RCC_AHB1ENR_GPIOCEN;
 
-    /* 2. PA5 = יציאה (01) */
+    /* PA5 = יציאה, PC13 = קלט */
     GPIOA->MODER &= ~(3U << (LED_PIN * 2));
     GPIOA->MODER |=  (1U << (LED_PIN * 2));
-
-    /* 3. PC13 = קלט (00) */
     GPIOC->MODER &= ~(3U << (BUTTON_PIN * 2));
 
-    /* 4. בכל רגע: הכפתור לחוץ? → מדליקים, אחרת → מכבים */
+    int was_pressed = 0;                        /* המצב בסיבוב הקודם */
+
     while (1) {
-        if ((GPIOC->IDR & (1U << BUTTON_PIN)) == 0) {
-            GPIOA->BSRR = (1U << LED_PIN);            /* לחוץ → מדליקים */
-        } else {
-            GPIOA->BSRR = (1U << (LED_PIN + 16));     /* לא לחוץ → מכבים */
+        int is_pressed = button_pressed();      /* המצב עכשיו */
+
+        if (is_pressed != was_pressed) {        /* המצב השתנה? */
+            if (is_pressed) {                   /* ...וזה רגע הלחיצה */
+                GPIOA->ODR ^= (1U << LED_PIN);  /* הופכים את הנורה */
+            }
+            was_pressed = is_pressed;           /* זוכרים את המצב החדש */
+            delay(DEBOUNCE);                    /* מתעלמים מהרעידות */
         }
     }
 }
