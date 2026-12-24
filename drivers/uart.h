@@ -5,5 +5,6 @@
 void uart_init(void);
 void uart_putc(char c);
 void uart_puts(const char *s);
+int uart_getc(char *c);    /* מחזיר 1 אם היה תו, 0 אם לא */
 
 #endif /* UART_H */

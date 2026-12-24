@@ -30,6 +30,15 @@ int main(void)
     int was_pressed = 0;
 
     while (1) {
+        
+        char c;
+        if (uart_getc(&c)) {
+            uart_putc(c);
+            if (c == '\r') {
+                uart_putc('\n');
+            }
+        }
+
         int is_pressed = button_pressed();
 
         if (is_pressed != was_pressed) {

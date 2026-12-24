@@ -22,6 +22,7 @@ void SVC_Handler(void)        __attribute__((weak, alias("Default_Handler")));
 void DebugMon_Handler(void)   __attribute__((weak, alias("Default_Handler")));
 void PendSV_Handler(void)     __attribute__((weak, alias("Default_Handler")));
 void SysTick_Handler(void)    __attribute__((weak, alias("Default_Handler")));
+void USART2_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 
 /* ---- טבלת הפסיקות ---- */
 __attribute__((section(".isr_vector"), used))
@@ -39,6 +40,7 @@ void (*const vector_table[])(void) = {
     0,                          /* 0x34  שמורה             */
     PendSV_Handler,             /* 0x38  PendSV            */
     SysTick_Handler,            /* 0x3C  SysTick           */
+    [16 + 38] = USART2_IRQHandler,   /* IRQ38: USART2 */
     /* פסיקות של רכיבים היקפיים (USART2 ועוד) – נוסיף בשלב 2 */
 };
 

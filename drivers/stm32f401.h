@@ -77,4 +77,10 @@ typedef struct {
 
 _Static_assert(offsetof(USART_t, CR1) == 0x0C, "USART CR1 offset");
 
+#define USART_CR1_RXNEIE  (1U << 5)     /* פסיקה כשמגיע תו */
+
+/* ---------- NVIC ---------- */
+#define NVIC_ISER    ((volatile uint32_t *)0xE000E100)
+#define USART2_IRQn  38U
+
 #endif /* STM32F401_H */

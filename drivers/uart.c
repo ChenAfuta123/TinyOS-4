@@ -23,8 +23,8 @@ void uart_init(void)
     /* 4. מהירות: 115200 baud, כשהשעון הוא 16MHz */
     USART2->BRR = 0x8B;
 
-    /* 5. מפעילים: USART, שליחה, קבלה */
-    USART2->CR1 = USART_CR1_UE | USART_CR1_TE | USART_CR1_RE;
+    USART2->CR1 = USART_CR1_UE | USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE;
+    NVIC_ISER[USART2_IRQn / 32] = 1U << (USART2_IRQn % 32);
 }
 
 void uart_putc(char c)
@@ -40,4 +40,33 @@ void uart_puts(const char *s)
     while (*s) {
         uart_putc(*s++);
     }
+}
+
+/* ---------- RX: Ring buffer ---------- */
+#define RX_BUF_SIZE  64U                       /* חייב להיות חזקה של 2 */
+
+static volatile uint8_t  rx_buf[RX_BUF_SIZE];
+static volatile uint32_t rx_head = 0;          /* ה-ISR כותב כאן */
+static volatile uint32_t rx_tail = 0;          /* main קורא מכאן */
+
+void USART2_IRQHandler(void)
+{
+    if (USART2->SR & USART_SR_RXNE) {
+        uint8_t c = (uint8_t)USART2->DR;                     /* קריאה מכבה את RXNE */
+        uint32_t next = (rx_head + 1U) & (RX_BUF_SIZE - 1U);
+        if (next != rx_tail) {                               /* אם לא מלא */
+            rx_buf[rx_head] = c;
+            rx_head = next;
+        }
+    }
+}
+
+int uart_getc(char *c)
+{
+    if (rx_tail == rx_head) {
+        return 0;                                            /* ריק */
+    }
+    *c = (char)rx_buf[rx_tail];
+    rx_tail = (rx_tail + 1U) & (RX_BUF_SIZE - 1U);
+    return 1;
 }
