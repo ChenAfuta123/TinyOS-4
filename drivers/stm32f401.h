@@ -54,4 +54,27 @@ _Static_assert(offsetof(RCC_t, APB1ENR) == 0x40, "RCC APB1ENR offset");
 _Static_assert(offsetof(GPIO_t, ODR)    == 0x14, "GPIO ODR offset");
 _Static_assert(offsetof(GPIO_t, AFR)    == 0x20, "GPIO AFR offset");
 
+/* ---------- USART ---------- */
+typedef struct {
+    volatile uint32_t SR;          /* 0x00  Status */
+    volatile uint32_t DR;          /* 0x04  Data */
+    volatile uint32_t BRR;         /* 0x08  Baud rate */
+    volatile uint32_t CR1;         /* 0x0C  Control 1 */
+    volatile uint32_t CR2;         /* 0x10  Control 2 */
+    volatile uint32_t CR3;         /* 0x14  Control 3 */
+    volatile uint32_t GTPR;        /* 0x18 */
+} USART_t;
+
+#define USART2  ((USART_t *)0x40004400)
+
+#define RCC_APB1ENR_USART2EN  (1U << 17)
+
+#define USART_SR_RXNE   (1U << 5)    /* הגיע תו */
+#define USART_SR_TXE    (1U << 7)    /* מוכן לתו הבא */
+#define USART_CR1_RE    (1U << 2)    /* הפעלת קבלה */
+#define USART_CR1_TE    (1U << 3)    /* הפעלת שליחה */
+#define USART_CR1_UE    (1U << 13)   /* הפעלת ה-USART */
+
+_Static_assert(offsetof(USART_t, CR1) == 0x0C, "USART CR1 offset");
+
 #endif /* STM32F401_H */

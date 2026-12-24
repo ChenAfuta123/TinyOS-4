@@ -12,8 +12,8 @@ OPENOCD  = openocd
 BOARD    = board/st_nucleo_f4.cfg
 
 # ---------- קבצים ----------
-SRCS     = startup/startup.c app/main.c
-HEADERS  = drivers/stm32f401.h
+SRCS     = startup/startup.c app/main.c drivers/uart.c
+HEADERS  = drivers/stm32f401.h drivers/uart.h
 LDSCRIPT = startup/linker.ld
 
 # ---------- דגלים ----------
