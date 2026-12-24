@@ -56,5 +56,7 @@ int main(void)
                 uart_putc('\n');
             }
         }
+
+        __asm volatile ("wfi");      /* ישנה עד הפסיקה הבאה */
     }
 }
