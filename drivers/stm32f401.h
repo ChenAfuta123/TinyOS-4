@@ -83,4 +83,18 @@ _Static_assert(offsetof(USART_t, CR1) == 0x0C, "USART CR1 offset");
 #define NVIC_ISER    ((volatile uint32_t *)0xE000E100)
 #define USART2_IRQn  38U
 
+/* ---------- SysTick (ARM core) ---------- */
+typedef struct {
+    volatile uint32_t CTRL;    /* 0x00 */
+    volatile uint32_t LOAD;    /* 0x04 */
+    volatile uint32_t VAL;     /* 0x08 */
+    volatile uint32_t CALIB;   /* 0x0C */
+} SysTick_t;
+
+#define SYSTICK  ((SysTick_t *)0xE000E010)
+
+#define SYSTICK_CTRL_ENABLE     (1U << 0)
+#define SYSTICK_CTRL_TICKINT    (1U << 1)
+#define SYSTICK_CTRL_CLKSOURCE  (1U << 2)
+
 #endif /* STM32F401_H */

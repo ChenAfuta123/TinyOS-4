@@ -70,3 +70,16 @@ int uart_getc(char *c)
     rx_tail = (rx_tail + 1U) & (RX_BUF_SIZE - 1U);
     return 1;
 }
+
+void uart_putu(uint32_t n)
+{
+    char buf[10];
+    int i = 0;
+    do {
+        buf[i++] = (char)('0' + (n % 10U));    /* הספרה האחרונה */
+        n /= 10U;
+    } while (n);
+    while (i > 0) {
+        uart_putc(buf[--i]);                   /* מדפיסות הפוך */
+    }
+}
