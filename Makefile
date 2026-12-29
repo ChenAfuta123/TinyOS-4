@@ -12,13 +12,13 @@ OPENOCD  = openocd
 BOARD    = board/st_nucleo_f4.cfg
 
 # ---------- קבצים ----------
-SRCS     = startup/startup.c app/main.c drivers/uart.c drivers/systick.c
-HEADERS  = drivers/stm32f401.h drivers/uart.h drivers/systick.h
+SRCS     = startup/startup.c app/main.c drivers/uart.c drivers/systick.c kernel/kernel.c
+HEADERS  = drivers/stm32f401.h drivers/uart.h drivers/systick.h kernel/kernel.h
 LDSCRIPT = startup/linker.ld
 
 # ---------- דגלים ----------
 CPUFLAGS = -mcpu=cortex-m4 -mthumb
-CFLAGS   = $(CPUFLAGS) -O0 -g -Wall -Wextra -ffreestanding -Idrivers
+CFLAGS   = $(CPUFLAGS) -O0 -g -Wall -Wextra -ffreestanding -Idrivers -Ikernel
 LDFLAGS  = $(CPUFLAGS) -nostdlib -T $(LDSCRIPT) -Wl,-Map=$(BUILD)/$(TARGET).map
 
 # ---------- פקודות שתלויות במערכת ההפעלה ----------

@@ -1,15 +1,54 @@
 #include "stm32f401.h"
 #include "uart.h"
 #include "systick.h"
+#include "kernel.h"
 
-#define LED_PIN      5U
-#define BUTTON_PIN   13U
-#define BLINK_MS     500U
-#define DEBOUNCE_MS  20U
+#define LED_PIN     5U
+#define BUTTON_PIN  13U
 
 static int button_pressed(void)
 {
     return (GPIOC->IDR & (1U << BUTTON_PIN)) == 0;
+}
+
+/* ---------- Tasks: כל אחת כתובה כאילו היא לבד ---------- */
+
+static void task_led(void)
+{
+    while (1) {
+        GPIOA->ODR ^= (1U << LED_PIN);
+        delay_ms(500);                       /* חוסם! ובכל זאת השאר רצות */
+    }
+}
+
+static void task_button(void)
+{
+    int was_pressed = 0;
+    while (1) {
+        int is_pressed = button_pressed();
+        if (is_pressed != was_pressed) {
+            if (is_pressed) {
+                uart_puts("Button pressed at ");
+                uart_putu(millis());
+                uart_puts(" ms\r\n");
+            }
+            was_pressed = is_pressed;
+            delay_ms(20);                    /* debounce */
+        }
+    }
+}
+
+static void task_echo(void)
+{
+    char c;
+    while (1) {
+        if (uart_getc(&c)) {
+            uart_putc(c);
+            if (c == '\r') {
+                uart_putc('\n');
+            }
+        }
+    }
 }
 
 int main(void)
@@ -21,42 +60,11 @@ int main(void)
 
     uart_init();
     systick_init();
-    uart_puts("\r\nTinyOS-4 is alive!\r\n");
+    uart_puts("\r\nTinyOS-4 kernel starting...\r\n");
 
-    uint32_t last_blink  = 0;
-    uint32_t last_change = 0;
-    int was_pressed = 0;
+    task_create(task_led);
+    task_create(task_button);
+    task_create(task_echo);
 
-    while (1) {
-        uint32_t now = millis();
-
-        /* 1. הבהוב: כל 500ms */
-        if (now - last_blink >= BLINK_MS) {
-            GPIOA->ODR ^= (1U << LED_PIN);
-            last_blink = now;
-        }
-
-        /* 2. כפתור: Edge detection + Debounce לפי זמן */
-        int is_pressed = button_pressed();
-        if (is_pressed != was_pressed && (now - last_change) >= DEBOUNCE_MS) {
-            if (is_pressed) {
-                uart_puts("Button pressed at ");
-                uart_putu(now);
-                uart_puts(" ms\r\n");
-            }
-            was_pressed = is_pressed;
-            last_change = now;
-        }
-
-        /* 3. Echo */
-        char c;
-        if (uart_getc(&c)) {
-            uart_putc(c);
-            if (c == '\r') {
-                uart_putc('\n');
-            }
-        }
-
-        __asm volatile ("wfi");      /* ישנה עד הפסיקה הבאה */
-    }
+    kernel_start();                          /* לא חוזרת לעולם */
 }

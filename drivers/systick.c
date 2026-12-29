@@ -1,5 +1,6 @@
 #include "stm32f401.h"
 #include "systick.h"
+#include "kernel.h"
 
 #define CPU_HZ  16000000U
 
@@ -15,6 +16,7 @@ void systick_init(void)
 void SysTick_Handler(void)
 {
     ticks++;
+    kernel_tick();
 }
 
 uint32_t millis(void)

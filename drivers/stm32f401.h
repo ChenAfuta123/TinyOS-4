@@ -97,4 +97,9 @@ typedef struct {
 #define SYSTICK_CTRL_TICKINT    (1U << 1)
 #define SYSTICK_CTRL_CLKSOURCE  (1U << 2)
 
+/* ---------- SCB (ARM core) ---------- */
+#define SCB_ICSR            (*(volatile uint32_t *)0xE000ED04)
+#define SCB_SHPR3           (*(volatile uint32_t *)0xE000ED20)
+#define SCB_ICSR_PENDSVSET  (1U << 28)
+
 #endif /* STM32F401_H */
